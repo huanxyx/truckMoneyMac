@@ -1,0 +1,1754 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TrackMoney Mac Prototype</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=Manrope:wght@400;500;600;700;800&amp;display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #f0ece3;
+        --bg-soft: #f8f5ef;
+        --panel: rgba(255, 252, 247, 0.94);
+        --panel-strong: #fffdf9;
+        --panel-muted: #ece4d8;
+        --line: rgba(55, 46, 34, 0.11);
+        --text: #221b13;
+        --text-soft: #645949;
+        --text-faint: #8f8271;
+        --brand: #1f5d60;
+        --brand-soft: #d6e8e5;
+        --accent: #b78645;
+        --accent-soft: #ead4af;
+        --profit: #2f6b4f;
+        --loss: #a44f42;
+        --rail-bg: #1a1f25;
+        --rail-bg-2: #11161b;
+        --rail-line: rgba(255, 255, 255, 0.06);
+        --rail-text: #c8d0d8;
+        --shadow-lg: 0 20px 40px rgba(48, 39, 27, 0.09);
+        --shadow-md: 0 10px 20px rgba(48, 39, 27, 0.05);
+        --shadow-sm: 0 4px 10px rgba(48, 39, 27, 0.035);
+        --radius-xl: 24px;
+        --radius-lg: 18px;
+        --radius-md: 14px;
+        --radius-sm: 11px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        min-height: 100%;
+        background:
+          radial-gradient(circle at top left, rgba(255, 255, 255, 0.58), transparent 32%),
+          radial-gradient(circle at right 12%, rgba(183, 134, 69, 0.08), transparent 18%),
+          linear-gradient(180deg, #f4efe6 0%, #efe9df 100%);
+        color: var(--text);
+        font-family: "Manrope", sans-serif;
+      }
+
+      body {
+        padding: 10px;
+        font-size: 14px;
+      }
+
+      .app-shell {
+        display: grid;
+        grid-template-columns: 64px 248px minmax(720px, 1fr);
+        min-height: calc(100vh - 20px);
+        border: 1px solid rgba(91, 71, 47, 0.06);
+        border-radius: 22px;
+        overflow: hidden;
+        background: rgba(250, 247, 241, 0.8);
+        backdrop-filter: blur(16px);
+        box-shadow: var(--shadow-lg);
+      }
+
+      .rail {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+        padding: 14px 0;
+        background: linear-gradient(180deg, var(--rail-bg) 0%, var(--rail-bg-2) 100%);
+        border-right: 1px solid var(--rail-line);
+      }
+
+      .brand-mark {
+        width: 34px;
+        height: 34px;
+        display: grid;
+        place-items: center;
+        border-radius: 11px;
+        background: linear-gradient(145deg, #242c35, #10151b);
+        color: #f2f4f7;
+        font-family: "Fraunces", serif;
+        font-size: 1rem;
+        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+      }
+
+      .rail-nav {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        width: 100%;
+        align-items: center;
+      }
+
+      .rail-button,
+      .settings-button {
+        width: 40px;
+        height: 40px;
+        border: 0;
+        border-radius: 12px;
+        background: transparent;
+        color: var(--rail-text);
+        font: inherit;
+        cursor: pointer;
+        transition: 0.2s ease;
+      }
+
+      .rail-button:hover,
+      .settings-button:hover,
+      .chip:hover,
+      .ghost-button:hover,
+      .pill-tab:hover {
+        transform: translateY(-1px);
+      }
+
+      .rail-button.active {
+        background: linear-gradient(180deg, rgba(216, 148, 47, 0.96), rgba(183, 123, 34, 0.92));
+        color: #fff8ef;
+        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+      }
+
+      .rail-button svg,
+      .settings-button svg {
+        width: 17px;
+        height: 17px;
+      }
+
+      .rail-spacer {
+        flex: 1;
+      }
+
+      .context-pane {
+        position: relative;
+        padding: 18px 14px 14px;
+        background: rgba(245, 239, 230, 0.76);
+        border-right: 1px solid var(--line);
+      }
+
+      .context-header {
+        margin-bottom: 14px;
+      }
+
+      .eyebrow {
+        margin: 0 0 4px;
+        font-size: 0.66rem;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: var(--text-faint);
+      }
+
+      .context-title,
+      .page-title,
+      .section-title,
+      .net-worth-value,
+      .report-hero strong {
+        font-family: "Fraunces", serif;
+      }
+
+      .context-title {
+        margin: 0;
+        font-size: 1.16rem;
+        line-height: 1.05;
+      }
+
+      .context-copy,
+      .page-summary,
+      .meta-copy,
+      .metric-subtext,
+      .panel-copy,
+      .account-meta,
+      .table-note,
+      .legend-item small,
+      .report-note,
+      .insight-copy {
+        color: var(--text-soft);
+      }
+
+      .context-copy {
+        margin: 6px 0 0;
+        line-height: 1.42;
+      }
+
+      .context-panel {
+        display: none;
+        flex-direction: column;
+        gap: 10px;
+        min-height: calc(100% - 96px);
+      }
+
+      .context-panel.active {
+        display: flex;
+      }
+
+      .mini-card,
+      .account-group,
+      .filter-card {
+        padding: 11px;
+        border-radius: var(--radius-lg);
+        background: var(--panel);
+        border: 1px solid rgba(77, 60, 39, 0.06);
+        box-shadow: var(--shadow-sm);
+      }
+
+      .mini-card strong,
+      .account-item strong,
+      .filter-item strong,
+      .metric-card strong,
+      .panel-card strong,
+      .holding-main strong,
+      .trend-value,
+      .report-card strong {
+        display: block;
+      }
+
+      .mini-card strong {
+        font-size: 1.24rem;
+        margin-top: 6px;
+      }
+
+      .mini-grid,
+      .filters-grid {
+        display: grid;
+        gap: 8px;
+      }
+
+      .mini-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .filters-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .account-group-title {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 8px;
+      }
+
+      .account-list,
+      .filter-list {
+        display: grid;
+        gap: 7px;
+      }
+
+      .account-item,
+      .filter-item {
+        padding: 9px 10px;
+        border-radius: var(--radius-md);
+        background: rgba(255, 253, 249, 0.98);
+        border: 1px solid rgba(86, 66, 41, 0.06);
+      }
+
+      .account-item.active {
+        background: linear-gradient(180deg, rgba(31, 93, 96, 0.08), rgba(255, 253, 249, 0.98));
+        border-color: rgba(31, 93, 96, 0.2);
+      }
+
+      .account-row,
+      .filter-row,
+      .panel-row,
+      .table-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .account-row strong,
+      .filter-row strong {
+        font-size: 0.84rem;
+      }
+
+      .search {
+        width: 100%;
+        padding: 9px 11px;
+        border: 1px solid rgba(80, 60, 34, 0.1);
+        border-radius: 11px;
+        background: rgba(255, 253, 249, 0.98);
+        color: var(--text);
+        font: inherit;
+      }
+
+      .content {
+        padding: 18px;
+        overflow: auto;
+      }
+
+      .page {
+        display: none;
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      .page.active {
+        display: flex;
+      }
+
+      .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 12px;
+      }
+
+      .page-title {
+        margin: 0;
+        font-size: clamp(1.46rem, 1.9vw, 2rem);
+        letter-spacing: -0.04em;
+      }
+
+      .page-summary {
+        margin: 6px 0 0;
+        max-width: 620px;
+        line-height: 1.42;
+      }
+
+      .header-actions,
+      .chip-row,
+      .pill-row,
+      .holding-meta {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+
+      .sync-badge,
+      .chip,
+      .ghost-button,
+      .pill-tab {
+        border-radius: 999px;
+        border: 1px solid rgba(80, 60, 34, 0.1);
+        font: inherit;
+      }
+
+      .sync-badge {
+        padding: 6px 10px;
+        background: rgba(255, 253, 249, 0.96);
+        color: var(--text-soft);
+      }
+
+      .chip,
+      .ghost-button,
+      .pill-tab {
+        padding: 6px 10px;
+        background: rgba(255, 253, 249, 0.94);
+        color: var(--text-soft);
+        cursor: pointer;
+        transition: 0.2s ease;
+      }
+
+      .chip.active,
+      .pill-tab.active {
+        background: var(--brand);
+        color: #f7f1e7;
+        border-color: transparent;
+        box-shadow: none;
+      }
+
+      .ghost-button {
+        background: rgba(236, 228, 216, 0.9);
+      }
+
+      .overview-grid {
+        display: grid;
+        grid-template-columns: 1.55fr 1fr;
+        gap: 12px;
+      }
+
+      .net-worth-card,
+      .metric-card,
+      .panel-card,
+      .report-hero,
+      .detail-card,
+      .holdings-card,
+      .transactions-card,
+      .report-card,
+      .insight-card {
+        border-radius: var(--radius-xl);
+        background: var(--panel);
+        border: 1px solid rgba(86, 66, 41, 0.06);
+        box-shadow: var(--shadow-md);
+      }
+
+      .net-worth-card {
+        padding: 16px;
+        background:
+          radial-gradient(circle at top right, rgba(183, 134, 69, 0.1), transparent 22%),
+          linear-gradient(180deg, rgba(255, 253, 249, 0.99), rgba(250, 246, 239, 0.98));
+      }
+
+      .card-topline,
+      .panel-topline,
+      .report-topline {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 12px;
+      }
+
+      .card-label,
+      .panel-label,
+      .report-label,
+      .table-label {
+        font-size: 0.64rem;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--text-faint);
+      }
+
+      .net-worth-value {
+        font-size: clamp(1.82rem, 2.5vw, 2.5rem);
+        line-height: 1;
+        letter-spacing: -0.06em;
+      }
+
+      .trend-badge {
+        padding: 5px 9px;
+        border-radius: 999px;
+        font-weight: 700;
+        color: var(--profit);
+        background: rgba(47, 107, 79, 0.1);
+      }
+
+      .net-meta {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-top: 8px;
+      }
+
+      .sparkline {
+        display: flex;
+        align-items: flex-end;
+        gap: 8px;
+        height: 72px;
+        margin-top: 12px;
+      }
+
+      .sparkline span {
+        flex: 1;
+        border-radius: 999px 999px 10px 10px;
+        background: linear-gradient(180deg, rgba(34, 71, 63, 0.22), rgba(34, 71, 63, 0.85));
+      }
+
+      .metric-stack {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(180px, 1fr));
+        gap: 10px;
+      }
+
+      .metric-card {
+        padding: 13px;
+      }
+
+      .metric-card strong {
+        margin-top: 8px;
+        font-size: 1.14rem;
+      }
+
+      .metric-card.emphasis {
+        background: linear-gradient(180deg, rgba(31, 93, 96, 0.08), rgba(255, 253, 249, 0.98));
+      }
+
+      .metric-foot {
+        margin-top: 10px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .mini-bars {
+        display: flex;
+        align-items: flex-end;
+        gap: 5px;
+        height: 24px;
+      }
+
+      .mini-bars span {
+        width: 6px;
+        border-radius: 999px;
+        background: rgba(34, 71, 63, 0.7);
+      }
+
+      .analysis-grid {
+        display: grid;
+        grid-template-columns: 1.1fr 0.9fr 0.9fr;
+        gap: 12px;
+      }
+
+      .panel-card,
+      .detail-card,
+      .holdings-card,
+      .transactions-card,
+      .report-card,
+      .insight-card,
+      .report-hero {
+        padding: 15px;
+      }
+
+      .donut {
+        width: 148px;
+        height: 148px;
+        border-radius: 50%;
+        margin: 6px auto 10px;
+        background:
+          radial-gradient(circle at center, #fbf7f1 0 38%, transparent 39%),
+          conic-gradient(
+            #234940 0 34%,
+            #caa06d 34% 57%,
+            #99b7ae 57% 74%,
+            #e2c5a0 74% 88%,
+            #d9d0c3 88% 100%
+          );
+        box-shadow: inset 0 0 0 16px rgba(255, 255, 255, 0.16);
+      }
+
+      .legend {
+        display: grid;
+        gap: 8px;
+      }
+
+      .legend-item {
+        display: grid;
+        grid-template-columns: 12px 1fr auto;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .legend-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+      }
+
+      .ranking-list {
+        display: grid;
+        gap: 8px;
+        margin-top: 6px;
+      }
+
+      .ranking-item {
+        display: grid;
+        gap: 5px;
+      }
+
+      .ranking-bar {
+        height: 6px;
+        border-radius: 999px;
+        background: rgba(34, 71, 63, 0.1);
+        overflow: hidden;
+      }
+
+      .ranking-bar span {
+        display: block;
+        height: 100%;
+        border-radius: 999px;
+        background: linear-gradient(90deg, #24483f, #7fa195);
+      }
+
+      .reminder-list,
+      .insight-list {
+        display: grid;
+        gap: 8px;
+        margin-top: 4px;
+      }
+
+      .reminder-item,
+      .insight-item {
+        padding: 9px 10px;
+        border-radius: 14px;
+        background: rgba(255, 253, 249, 0.98);
+        border: 1px solid rgba(82, 61, 35, 0.05);
+      }
+
+      .trend-grid {
+        display: grid;
+        grid-template-columns: 1.2fr 0.8fr;
+        gap: 12px;
+      }
+
+      .trend-chart {
+        position: relative;
+        height: 168px;
+        margin-top: 8px;
+        border-radius: 15px;
+        background:
+          linear-gradient(180deg, rgba(34, 71, 63, 0.05), rgba(34, 71, 63, 0)),
+          repeating-linear-gradient(
+            to top,
+            transparent,
+            transparent 38px,
+            rgba(70, 54, 34, 0.07) 38px,
+            rgba(70, 54, 34, 0.07) 39px
+          );
+        overflow: hidden;
+      }
+
+      .trend-chart svg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+
+      .trend-axis {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 6px;
+        color: var(--text-faint);
+        font-size: 0.72rem;
+      }
+
+      .insight-card {
+        background:
+          radial-gradient(circle at top right, rgba(31, 93, 96, 0.09), transparent 22%),
+          rgba(255, 252, 247, 0.98);
+      }
+
+      .holdings-layout {
+        display: grid;
+        grid-template-columns: 1.1fr 0.9fr;
+        gap: 12px;
+      }
+
+      .detail-card {
+        background:
+          linear-gradient(180deg, rgba(31, 93, 96, 0.06), rgba(255, 252, 247, 0.98)),
+          rgba(255, 252, 247, 0.98);
+      }
+
+      .holding-main {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        align-items: flex-start;
+        margin-bottom: 12px;
+      }
+
+      .holding-main strong {
+        font-size: 1.72rem;
+        margin-top: 6px;
+      }
+
+      .holding-stat-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+      }
+
+      .holding-stat {
+        padding: 9px 10px;
+        border-radius: 14px;
+        background: rgba(255, 253, 249, 0.98);
+        border: 1px solid rgba(88, 67, 40, 0.05);
+      }
+
+      .holding-stat strong {
+        font-size: 0.96rem;
+        margin-top: 7px;
+      }
+
+      .tab-strip {
+        margin: 10px 0 12px;
+      }
+
+      .chart-panel {
+        height: 192px;
+        border-radius: 15px;
+        background:
+          linear-gradient(180deg, rgba(183, 134, 69, 0.1), rgba(255, 250, 243, 0)),
+          rgba(255, 253, 249, 0.96);
+        border: 1px solid rgba(86, 66, 41, 0.06);
+        position: relative;
+        overflow: hidden;
+      }
+
+      .chart-panel svg {
+        width: 100%;
+        height: 100%;
+      }
+
+      .report-hero {
+        display: grid;
+        grid-template-columns: 1.15fr 0.85fr;
+        gap: 12px;
+      }
+
+      .report-hero strong {
+        font-size: 1.52rem;
+        margin-top: 8px;
+      }
+
+      .report-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .report-card {
+        min-height: 184px;
+        background: rgba(255, 252, 247, 0.98);
+      }
+
+      .report-viz {
+        height: 92px;
+        margin-top: 10px;
+        border-radius: 14px;
+        background:
+          repeating-linear-gradient(
+            to top,
+            transparent,
+            transparent 28px,
+            rgba(70, 54, 34, 0.06) 28px,
+            rgba(70, 54, 34, 0.06) 29px
+          );
+        position: relative;
+        overflow: hidden;
+      }
+
+      .report-viz.bars::before,
+      .report-viz.bars::after,
+      .report-viz.mix::before,
+      .report-viz.mix::after {
+        content: "";
+        position: absolute;
+        bottom: 10px;
+        width: 10px;
+        border-radius: 999px 999px 8px 8px;
+        background: linear-gradient(180deg, rgba(34, 71, 63, 0.34), #234940);
+      }
+
+      .report-viz.bars::before {
+        left: 30px;
+        height: 70px;
+      }
+
+      .report-viz.bars::after {
+        left: 60px;
+        height: 104px;
+      }
+
+      .report-viz.mix::before {
+        left: 34px;
+        height: 86px;
+      }
+
+      .report-viz.mix::after {
+        left: 64px;
+        height: 58px;
+        background: linear-gradient(180deg, rgba(191, 143, 82, 0.38), #bf8f52);
+      }
+
+      .report-viz svg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+
+      .report-legend {
+        display: flex;
+        gap: 14px;
+        flex-wrap: wrap;
+        margin-top: 8px;
+        color: var(--text-soft);
+        font-size: 0.76rem;
+      }
+
+      .transactions-card table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 10px;
+      }
+
+      .transactions-card th,
+      .transactions-card td {
+        padding: 9px 0;
+        text-align: left;
+        border-bottom: 1px solid rgba(78, 59, 34, 0.08);
+        font-size: 0.8rem;
+      }
+
+      .transactions-card th {
+        color: var(--text-faint);
+        font-weight: 600;
+      }
+
+      .positive {
+        color: var(--profit);
+      }
+
+      .negative {
+        color: var(--loss);
+      }
+
+      .muted {
+        color: var(--text-faint);
+      }
+
+      .hide {
+        display: none;
+      }
+
+      @media (max-width: 1380px) {
+        .app-shell {
+          grid-template-columns: 64px 220px minmax(0, 1fr);
+        }
+
+        .analysis-grid,
+        .overview-grid,
+        .holdings-layout,
+        .report-hero,
+        .report-grid,
+        .trend-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (max-width: 1120px) {
+        body {
+          padding: 12px;
+        }
+
+        .app-shell {
+          grid-template-columns: 1fr;
+        }
+
+        .rail {
+          flex-direction: row;
+          justify-content: space-between;
+          padding: 10px 12px;
+        }
+
+        .rail-nav {
+          flex-direction: row;
+          width: auto;
+        }
+
+        .rail-spacer {
+          display: none;
+        }
+
+        .context-pane {
+          border-right: 0;
+          border-top: 1px solid var(--line);
+        }
+
+        .page-header {
+          flex-direction: column;
+        }
+      }
+
+      @media (max-width: 760px) {
+        .metric-stack,
+        .holding-stat-grid,
+        .mini-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .content,
+        .context-pane {
+          padding: 14px;
+        }
+
+        .transactions-card {
+          overflow-x: auto;
+        }
+
+        .transactions-card table {
+          min-width: 560px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="rail" aria-label="主导航">
+        <div class="brand-mark">M</div>
+        <nav class="rail-nav">
+          <button class="rail-button active" data-page-target="overview" aria-label="总览">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M4 13h6V4H4zM14 20h6v-9h-6zM14 10h6V4h-6zM4 20h6v-3H4z" />
+            </svg>
+          </button>
+          <button class="rail-button" data-page-target="accounts" aria-label="账户">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <rect x="3.5" y="5.5" width="17" height="13" rx="3" />
+              <path d="M15 12h3" />
+            </svg>
+          </button>
+          <button class="rail-button" data-page-target="reports" aria-label="报表">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M5 19V9m7 10V5m7 14v-7" />
+              <path d="M3 19h18" />
+            </svg>
+          </button>
+        </nav>
+        <div class="rail-spacer"></div>
+        <button class="settings-button" aria-label="设置">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path
+              d="M10.3 3.4h3.4l.5 2a7.3 7.3 0 0 1 1.8.8l1.8-1.1 2.4 2.4-1.1 1.8c.3.6.6 1.2.8 1.9l2 .4v3.4l-2 .5a7.3 7.3 0 0 1-.8 1.8l1.1 1.8-2.4 2.4-1.8-1.1a7.3 7.3 0 0 1-1.9.8l-.4 2h-3.4l-.5-2a7.3 7.3 0 0 1-1.8-.8l-1.8 1.1-2.4-2.4 1.1-1.8a7.3 7.3 0 0 1-.8-1.9l-2-.4v-3.4l2-.5a7.3 7.3 0 0 1 .8-1.8L3.9 7.5 6.3 5l1.8 1.1c.6-.3 1.2-.6 1.9-.8z"
+            />
+            <circle cx="12" cy="12" r="3.2" />
+          </svg>
+        </button>
+      </aside>
+
+      <aside class="context-pane">
+        <div class="context-header">
+          <p class="eyebrow">Workspace</p>
+          <h1 class="context-title">我的资产中枢</h1>
+          <p class="context-copy">
+            一个偏桌面端的个人财务工作台，既能快速看结论，也能继续钻到明细和报表。
+          </p>
+        </div>
+
+        <section class="context-panel active" data-context="overview">
+          <div class="mini-card">
+            <span class="eyebrow">本月快照</span>
+            <strong>¥ 18,420</strong>
+            <div class="context-copy">净现金结余，较上月提升 12.6%</div>
+          </div>
+          <div class="mini-grid">
+            <div class="mini-card">
+              <span class="eyebrow">理财收益</span>
+              <strong class="positive">¥ 2,180</strong>
+              <div class="context-copy">基金与固收共同贡献</div>
+            </div>
+            <div class="mini-card">
+              <span class="eyebrow">固定支出</span>
+              <strong>¥ 11,800</strong>
+              <div class="context-copy">房租、保险、订阅与代扣</div>
+            </div>
+          </div>
+          <div class="filter-card">
+            <div class="panel-topline">
+              <span class="panel-label">重点关注</span>
+              <span class="muted">3 项</span>
+            </div>
+            <div class="filter-list">
+              <div class="filter-item">
+                <div class="filter-row">
+                  <strong>工资变化趋势</strong>
+                  <span class="positive">稳定</span>
+                </div>
+                <div class="account-meta">近 12 个月薪资均值 ¥ 39,200</div>
+              </div>
+              <div class="filter-item">
+                <div class="filter-row">
+                  <strong>资产配置偏移</strong>
+                  <span class="muted">股票 34%</span>
+                </div>
+                <div class="account-meta">权益类资产较上月增加 3.2%</div>
+              </div>
+              <div class="filter-item">
+                <div class="filter-row">
+                  <strong>下次大额支出</strong>
+                  <span>04/02</span>
+                </div>
+                <div class="account-meta">房租自动扣款 ¥ 7,500</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="context-panel" data-context="accounts">
+          <input class="search" type="search" value="搜索账户 / 交易 / 持仓" aria-label="搜索账户" />
+          <div class="account-group">
+            <div class="account-group-title">
+              <strong>银行卡与现金</strong>
+              <span class="muted">4</span>
+            </div>
+            <div class="account-list">
+              <div class="account-item">
+                <div class="account-row">
+                  <strong>招商银行</strong>
+                  <span>¥ 126,800</span>
+                </div>
+                <div class="account-meta">活期主账户</div>
+              </div>
+              <div class="account-item">
+                <div class="account-row">
+                  <strong>中国银行</strong>
+                  <span>¥ 42,360</span>
+                </div>
+                <div class="account-meta">工资流入账户</div>
+              </div>
+            </div>
+          </div>
+          <div class="account-group">
+            <div class="account-group-title">
+              <strong>投资账户</strong>
+              <span class="muted">3</span>
+            </div>
+            <div class="account-list">
+              <div class="account-item active">
+                <div class="account-row">
+                  <strong>华泰证券</strong>
+                  <span>¥ 824,620</span>
+                </div>
+                <div class="account-meta">股票与 ETF，年内 +8.4%</div>
+              </div>
+              <div class="account-item">
+                <div class="account-row">
+                  <strong>支付宝基金</strong>
+                  <span>¥ 238,940</span>
+                </div>
+                <div class="account-meta">偏稳健组合</div>
+              </div>
+              <div class="account-item">
+                <div class="account-row">
+                  <strong>银行理财</strong>
+                  <span>¥ 410,000</span>
+                </div>
+                <div class="account-meta">中低波动，月收益稳定</div>
+              </div>
+            </div>
+          </div>
+          <div class="account-group">
+            <div class="account-group-title">
+              <strong>信用卡与负债</strong>
+              <span class="muted">2</span>
+            </div>
+            <div class="account-list">
+              <div class="account-item">
+                <div class="account-row">
+                  <strong>招行信用卡</strong>
+                  <span class="negative">¥ 8,420</span>
+                </div>
+                <div class="account-meta">04/09 账单日，04/28 还款</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="context-panel" data-context="reports">
+          <div class="filter-card">
+            <div class="panel-topline">
+              <span class="panel-label">报表维度</span>
+              <span class="muted">4 类</span>
+            </div>
+            <div class="filter-list">
+              <div class="filter-item">
+                <div class="filter-row">
+                  <strong>账户</strong>
+                  <span>净资产走势</span>
+                </div>
+              </div>
+              <div class="filter-item">
+                <div class="filter-row">
+                  <strong>分类</strong>
+                  <span>收支结构</span>
+                </div>
+              </div>
+              <div class="filter-item">
+                <div class="filter-row">
+                  <strong>收款人</strong>
+                  <span>交易对象</span>
+                </div>
+              </div>
+              <div class="filter-item">
+                <div class="filter-row">
+                  <strong>投资</strong>
+                  <span>收益拆解</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="mini-card">
+            <span class="eyebrow">观察窗口</span>
+            <strong>近 12 个月</strong>
+            <div class="context-copy">重点看净资产走势、工资变化与投资收益贡献。</div>
+          </div>
+          <div class="mini-card">
+            <span class="eyebrow">常用筛选</span>
+            <div class="filters-grid">
+              <div class="filter-item">
+                <div class="filter-row">
+                  <strong>固定支出</strong>
+                  <span>房租 / 保险</span>
+                </div>
+              </div>
+              <div class="filter-item">
+                <div class="filter-row">
+                  <strong>工资收入</strong>
+                  <span>月度变化</span>
+                </div>
+              </div>
+              <div class="filter-item">
+                <div class="filter-row">
+                  <strong>持仓收益</strong>
+                  <span>账户对比</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </aside>
+
+      <main class="content">
+        <section class="page active" data-page="overview">
+          <header class="page-header">
+            <div>
+              <p class="eyebrow">Overview</p>
+              <h2 class="page-title">把分散的资产，收束成一个清楚的画面</h2>
+              <p class="page-summary">
+                今天的重点是净资产继续上行，本月工资已经到账，投资收益对结余的贡献高于上月，固定支出仍然保持在可控区间内。
+              </p>
+            </div>
+            <div class="header-actions">
+              <span class="sync-badge">已同步 9 个账户 · 09:42</span>
+              <div class="chip-row" data-chip-group="range">
+                <button class="chip">本月</button>
+                <button class="chip active">近 3 月</button>
+                <button class="chip">近 1 年</button>
+              </div>
+              <button class="ghost-button">导出月报</button>
+            </div>
+          </header>
+
+          <div class="overview-grid">
+            <article class="net-worth-card">
+              <div class="card-topline">
+                <span class="card-label">净资产</span>
+                <span class="trend-badge">+ 4.8% 较上月</span>
+              </div>
+              <div class="net-worth-value">¥ 2,486,320</div>
+              <div class="net-meta">
+                <div>
+                  <div class="metric-subtext">本月新增结余</div>
+                  <strong>¥ 18,420</strong>
+                </div>
+                <div>
+                  <div class="metric-subtext">投资收益贡献</div>
+                  <strong class="positive">¥ 6,890</strong>
+                </div>
+              </div>
+              <div class="sparkline" aria-hidden="true">
+                <span style="height: 38%"></span>
+                <span style="height: 44%"></span>
+                <span style="height: 42%"></span>
+                <span style="height: 56%"></span>
+                <span style="height: 61%"></span>
+                <span style="height: 66%"></span>
+                <span style="height: 69%"></span>
+                <span style="height: 77%"></span>
+                <span style="height: 73%"></span>
+                <span style="height: 82%"></span>
+                <span style="height: 88%"></span>
+                <span style="height: 96%"></span>
+              </div>
+              <div class="trend-axis">
+                <span>2025/04</span>
+                <span>2026/03</span>
+              </div>
+            </article>
+
+            <div class="metric-stack">
+              <article class="metric-card">
+                <span class="card-label">本月收入</span>
+                <strong>¥ 42,600</strong>
+                <div class="metric-subtext">工资 + 奖金 + 零星利息</div>
+                <div class="metric-foot">
+                  <span class="positive">+ 3.2%</span>
+                  <div class="mini-bars">
+                    <span style="height: 18px"></span>
+                    <span style="height: 22px"></span>
+                    <span style="height: 28px"></span>
+                    <span style="height: 32px"></span>
+                  </div>
+                </div>
+              </article>
+              <article class="metric-card">
+                <span class="card-label">本月支出</span>
+                <strong>¥ 24,180</strong>
+                <div class="metric-subtext">固定支出占比 48%，消费支出趋稳</div>
+                <div class="metric-foot">
+                  <span class="negative">+ 1.1%</span>
+                  <div class="mini-bars">
+                    <span style="height: 20px"></span>
+                    <span style="height: 24px"></span>
+                    <span style="height: 18px"></span>
+                    <span style="height: 26px"></span>
+                  </div>
+                </div>
+              </article>
+              <article class="metric-card emphasis">
+                <span class="card-label">本月结余</span>
+                <strong>¥ 18,420</strong>
+                <div class="metric-subtext">现金流状态健康，结余覆盖固定支出 1.56 倍</div>
+                <div class="metric-foot">
+                  <span class="positive">现金流良好</span>
+                  <div class="mini-bars">
+                    <span style="height: 12px"></span>
+                    <span style="height: 18px"></span>
+                    <span style="height: 28px"></span>
+                    <span style="height: 34px"></span>
+                  </div>
+                </div>
+              </article>
+              <article class="metric-card">
+                <span class="card-label">投资状态</span>
+                <strong class="positive">+ ¥ 12,760</strong>
+                <div class="metric-subtext">月度持仓盈亏，权益资产表现更强</div>
+                <div class="metric-foot">
+                  <span class="positive">收益率 1.84%</span>
+                  <div class="mini-bars">
+                    <span style="height: 16px"></span>
+                    <span style="height: 18px"></span>
+                    <span style="height: 30px"></span>
+                    <span style="height: 38px"></span>
+                  </div>
+                </div>
+              </article>
+            </div>
+          </div>
+
+          <div class="analysis-grid">
+            <article class="panel-card">
+              <div class="panel-topline">
+                <span class="panel-label">资产分布</span>
+                <span class="muted">按大类</span>
+              </div>
+              <div class="donut" aria-hidden="true"></div>
+              <div class="legend">
+                <div class="legend-item">
+                  <span class="legend-dot" style="background: #234940"></span>
+                  <small>现金与存款</small>
+                  <strong>34%</strong>
+                </div>
+                <div class="legend-item">
+                  <span class="legend-dot" style="background: #caa06d"></span>
+                  <small>股票与 ETF</small>
+                  <strong>23%</strong>
+                </div>
+                <div class="legend-item">
+                  <span class="legend-dot" style="background: #99b7ae"></span>
+                  <small>基金</small>
+                  <strong>17%</strong>
+                </div>
+                <div class="legend-item">
+                  <span class="legend-dot" style="background: #e2c5a0"></span>
+                  <small>理财与固收</small>
+                  <strong>14%</strong>
+                </div>
+                <div class="legend-item">
+                  <span class="legend-dot" style="background: #d9d0c3"></span>
+                  <small>其他</small>
+                  <strong>12%</strong>
+                </div>
+              </div>
+            </article>
+
+            <article class="panel-card">
+              <div class="panel-topline">
+                <span class="panel-label">账户排行</span>
+                <span class="muted">余额 / 市值占比</span>
+              </div>
+              <div class="ranking-list">
+                <div class="ranking-item">
+                  <div class="panel-row">
+                    <strong>华泰证券</strong>
+                    <span>¥ 824,620</span>
+                  </div>
+                  <div class="ranking-bar"><span style="width: 88%"></span></div>
+                </div>
+                <div class="ranking-item">
+                  <div class="panel-row">
+                    <strong>银行理财</strong>
+                    <span>¥ 410,000</span>
+                  </div>
+                  <div class="ranking-bar"><span style="width: 54%"></span></div>
+                </div>
+                <div class="ranking-item">
+                  <div class="panel-row">
+                    <strong>支付宝基金</strong>
+                    <span>¥ 238,940</span>
+                  </div>
+                  <div class="ranking-bar"><span style="width: 36%"></span></div>
+                </div>
+                <div class="ranking-item">
+                  <div class="panel-row">
+                    <strong>招商银行</strong>
+                    <span>¥ 126,800</span>
+                  </div>
+                  <div class="ranking-bar"><span style="width: 22%"></span></div>
+                </div>
+              </div>
+            </article>
+
+            <article class="panel-card">
+              <div class="panel-topline">
+                <span class="panel-label">本月提醒</span>
+                <span class="muted">资金管理</span>
+              </div>
+              <div class="reminder-list">
+                <div class="reminder-item">
+                  <strong>04/02 房租代扣</strong>
+                  <div class="panel-copy">固定支出 ¥ 7,500，建议保留足够活期余额。</div>
+                </div>
+                <div class="reminder-item">
+                  <strong>04/09 信用卡账单</strong>
+                  <div class="panel-copy">当前待还 ¥ 8,420，预计在消费预算范围内。</div>
+                </div>
+                <div class="reminder-item">
+                  <strong>权益类仓位抬升</strong>
+                  <div class="panel-copy">股票与 ETF 占比提升至 23%，高于近半年均值。</div>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <div class="trend-grid">
+            <article class="panel-card">
+              <div class="panel-topline">
+                <span class="panel-label">净资产走势</span>
+                <span class="muted">近 12 个月</span>
+              </div>
+              <div class="trend-chart">
+                <svg viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="trendFill" x1="0" x2="0" y1="0" y2="1">
+                      <stop offset="0%" stop-color="#2f6b4f" stop-opacity="0.28" />
+                      <stop offset="100%" stop-color="#2f6b4f" stop-opacity="0" />
+                    </linearGradient>
+                  </defs>
+                  <path
+                    d="M0,230 C80,208 130,214 190,198 C250,182 308,170 360,176 C430,184 470,116 540,124 C620,132 650,92 720,102 C780,111 842,50 1000,36 L1000,300 L0,300 Z"
+                    fill="url(#trendFill)"
+                  />
+                  <path
+                    d="M0,230 C80,208 130,214 190,198 C250,182 308,170 360,176 C430,184 470,116 540,124 C620,132 650,92 720,102 C780,111 842,50 1000,36"
+                    fill="none"
+                    stroke="#234940"
+                    stroke-width="4"
+                    stroke-linecap="round"
+                  />
+                </svg>
+              </div>
+              <div class="trend-axis">
+                <span>2025/04</span>
+                <span>2025/08</span>
+                <span>2025/12</span>
+                <span>2026/03</span>
+              </div>
+            </article>
+
+            <article class="insight-card">
+              <div class="panel-topline">
+                <span class="panel-label">洞察摘要</span>
+                <span class="muted">自动聚焦</span>
+              </div>
+              <div class="insight-list">
+                <div class="insight-item">
+                  <div class="insight-copy">工资收入较去年同期上涨</div>
+                  <div class="trend-value positive">+ 6.3%</div>
+                </div>
+                <div class="insight-item">
+                  <div class="insight-copy">固定支出占收入比例</div>
+                  <div class="trend-value">27.7%</div>
+                </div>
+                <div class="insight-item">
+                  <div class="insight-copy">投资收益对净资产增长贡献</div>
+                  <div class="trend-value positive">38%</div>
+                </div>
+                <div class="insight-item">
+                  <div class="insight-copy">本月最大支出对象</div>
+                  <div class="trend-value">房东 / 物业</div>
+                </div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section class="page" data-page="accounts">
+          <header class="page-header">
+            <div>
+              <p class="eyebrow">Accounts</p>
+              <h2 class="page-title">用账户视角钻到每一笔资产和交易</h2>
+              <p class="page-summary">
+                当前示例展示的是一个投资账户详情页，包含持仓状态、收益图、交易记录和账户级收益拆解。
+              </p>
+            </div>
+            <div class="header-actions">
+              <div class="pill-row">
+                <button class="pill-tab active">价格变化图</button>
+                <button class="pill-tab">交易记录</button>
+              </div>
+              <button class="ghost-button">新增交易</button>
+            </div>
+          </header>
+
+          <div class="holdings-layout">
+            <article class="detail-card">
+              <div class="holding-main">
+                <div>
+                  <span class="card-label">华泰证券</span>
+                  <strong>¥ 824,620</strong>
+                  <div class="account-meta">股票与 ETF 账户，近 30 天收益表现领先其他投资账户</div>
+                </div>
+                <div class="holding-meta">
+                  <span class="trend-badge">年内 +8.4%</span>
+                  <span class="sync-badge">持仓 11 只</span>
+                </div>
+              </div>
+
+              <div class="holding-stat-grid">
+                <div class="holding-stat">
+                  <span class="card-label">持仓收益</span>
+                  <strong class="positive">+ ¥ 56,420</strong>
+                </div>
+                <div class="holding-stat">
+                  <span class="card-label">累计收益</span>
+                  <strong class="positive">+ ¥ 108,730</strong>
+                </div>
+                <div class="holding-stat">
+                  <span class="card-label">仓位占比</span>
+                  <strong>34%</strong>
+                </div>
+              </div>
+
+              <div class="tab-strip">
+                <div class="chip-row">
+                  <button class="chip active">近 1 月</button>
+                  <button class="chip">近 3 月</button>
+                  <button class="chip">近 1 年</button>
+                  <button class="chip">全部</button>
+                </div>
+              </div>
+
+              <div class="chart-panel">
+                <svg viewBox="0 0 1000 320" preserveAspectRatio="none" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="accountFill" x1="0" x2="0" y1="0" y2="1">
+                      <stop offset="0%" stop-color="#bf8f52" stop-opacity="0.28" />
+                      <stop offset="100%" stop-color="#bf8f52" stop-opacity="0" />
+                    </linearGradient>
+                  </defs>
+                  <path
+                    d="M0,240 C80,210 140,224 220,204 C298,184 350,156 420,162 C500,168 540,130 612,140 C700,152 760,100 820,114 C888,130 930,88 1000,70 L1000,320 L0,320 Z"
+                    fill="url(#accountFill)"
+                  />
+                  <path
+                    d="M0,240 C80,210 140,224 220,204 C298,184 350,156 420,162 C500,168 540,130 612,140 C700,152 760,100 820,114 C888,130 930,88 1000,70"
+                    fill="none"
+                    stroke="#bf8f52"
+                    stroke-width="4"
+                    stroke-linecap="round"
+                  />
+                  <path
+                    d="M0,256 C80,252 142,242 220,234 C300,226 360,212 430,208 C510,204 560,192 630,194 C720,198 780,168 842,172 C914,176 950,148 1000,138"
+                    fill="none"
+                    stroke="#22473f"
+                    stroke-width="2.5"
+                    stroke-dasharray="8 8"
+                    stroke-linecap="round"
+                  />
+                </svg>
+              </div>
+              <div class="trend-axis">
+                <span>03/01</span>
+                <span>03/08</span>
+                <span>03/15</span>
+                <span>03/22</span>
+                <span>03/29</span>
+              </div>
+            </article>
+
+            <div class="holdings-card">
+              <div class="panel-topline">
+                <span class="panel-label">持仓收益排行</span>
+                <span class="muted">当月贡献</span>
+              </div>
+              <div class="ranking-list">
+                <div class="ranking-item">
+                  <div class="panel-row">
+                    <strong>沪深 300 ETF</strong>
+                    <span class="positive">+ ¥ 8,320</span>
+                  </div>
+                  <div class="ranking-bar"><span style="width: 86%"></span></div>
+                </div>
+                <div class="ranking-item">
+                  <div class="panel-row">
+                    <strong>中证红利 ETF</strong>
+                    <span class="positive">+ ¥ 5,640</span>
+                  </div>
+                  <div class="ranking-bar"><span style="width: 62%"></span></div>
+                </div>
+                <div class="ranking-item">
+                  <div class="panel-row">
+                    <strong>贵州茅台</strong>
+                    <span class="positive">+ ¥ 4,210</span>
+                  </div>
+                  <div class="ranking-bar"><span style="width: 50%"></span></div>
+                </div>
+                <div class="ranking-item">
+                  <div class="panel-row">
+                    <strong>医疗 ETF</strong>
+                    <span class="negative">- ¥ 1,140</span>
+                  </div>
+                  <div class="ranking-bar"><span style="width: 22%; background: linear-gradient(90deg, #b8837a, #a44f42);"></span></div>
+                </div>
+              </div>
+              <div class="panel-topline" style="margin-top: 24px;">
+                <span class="panel-label">账户备注</span>
+                <span class="muted">策略画像</span>
+              </div>
+              <div class="insight-list">
+                <div class="insight-item">
+                  <div class="insight-copy">以宽基 ETF 与红利资产为核心</div>
+                </div>
+                <div class="insight-item">
+                  <div class="insight-copy">换手率适中，月均 4 到 6 笔交易</div>
+                </div>
+                <div class="insight-item">
+                  <div class="insight-copy">收益目标偏稳健，波动承受中等</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <article class="transactions-card">
+            <div class="panel-topline">
+              <span class="panel-label">交易记录</span>
+              <span class="muted">买入 / 卖出 / 分红</span>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th>日期</th>
+                  <th>标的</th>
+                  <th>类型</th>
+                  <th>数量</th>
+                  <th>成交价</th>
+                  <th>金额</th>
+                  <th>手续费</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>2026-03-24</td>
+                  <td>中证红利 ETF</td>
+                  <td>买入</td>
+                  <td>2,000</td>
+                  <td>3.72</td>
+                  <td>¥ 7,440</td>
+                  <td>¥ 2.23</td>
+                </tr>
+                <tr>
+                  <td>2026-03-18</td>
+                  <td>沪深 300 ETF</td>
+                  <td>买入</td>
+                  <td>1,200</td>
+                  <td>4.88</td>
+                  <td>¥ 5,856</td>
+                  <td>¥ 1.76</td>
+                </tr>
+                <tr>
+                  <td>2026-03-09</td>
+                  <td>贵州茅台</td>
+                  <td>卖出</td>
+                  <td>20</td>
+                  <td>1,684.00</td>
+                  <td class="positive">¥ 33,680</td>
+                  <td>¥ 10.10</td>
+                </tr>
+                <tr>
+                  <td>2026-03-03</td>
+                  <td>沪深 300 ETF</td>
+                  <td>分红</td>
+                  <td>-</td>
+                  <td>-</td>
+                  <td class="positive">¥ 428</td>
+                  <td>¥ 0</td>
+                </tr>
+              </tbody>
+            </table>
+            <div class="table-note">示例原型中重点展示交易级管理结构，真实版本可继续扩展筛选、分页和导出。</div>
+          </article>
+        </section>
+
+        <section class="page" data-page="reports">
+          <header class="page-header">
+            <div>
+              <p class="eyebrow">Reports</p>
+              <h2 class="page-title">把工资、支出、净资产和投资收益放进同一套分析语言里</h2>
+              <p class="page-summary">
+                报表页承担长期复盘任务，重点解决“历史资产如何变化”“工资是否稳定”“固定支出是否挤压结余”“投资收益由谁贡献”。
+              </p>
+            </div>
+            <div class="header-actions">
+              <div class="chip-row">
+                <button class="chip">本月</button>
+                <button class="chip active">近 12 月</button>
+                <button class="chip">近 3 年</button>
+              </div>
+              <button class="ghost-button">导出分析</button>
+            </div>
+          </header>
+
+          <article class="report-hero">
+            <div>
+              <span class="card-label">报表摘要</span>
+              <strong>资产增长主要来自工资结余与权益收益的双重拉动</strong>
+              <p class="report-note">
+                过去 12 个月里，净资产稳步上升，工资收入保持低波动增长，固定支出占比稳定，投资收益在最近两个季度开始明显加速。
+              </p>
+            </div>
+            <div class="pill-row">
+              <button class="pill-tab active">账户</button>
+              <button class="pill-tab">分类</button>
+              <button class="pill-tab">收款人</button>
+              <button class="pill-tab">投资</button>
+            </div>
+          </article>
+
+          <div class="report-grid">
+            <article class="report-card">
+              <div class="report-topline">
+                <span class="report-label">账户维度</span>
+                <span class="muted">净资产 / 结余</span>
+              </div>
+              <strong>净资产走势 + 月结余变化</strong>
+              <div class="report-viz">
+                <svg viewBox="0 0 1000 220" preserveAspectRatio="none" aria-hidden="true">
+                  <path
+                    d="M0,188 C60,176 120,160 186,164 C262,168 306,126 378,132 C448,138 500,112 560,104 C642,92 692,78 758,80 C840,82 904,42 1000,32"
+                    fill="none"
+                    stroke="#22473f"
+                    stroke-width="4"
+                    stroke-linecap="round"
+                  />
+                  <path
+                    d="M0,200 C66,194 118,186 182,182 C260,176 316,164 382,162 C464,160 524,144 590,142 C678,140 740,126 802,126 C876,126 932,110 1000,104"
+                    fill="none"
+                    stroke="#bf8f52"
+                    stroke-width="3"
+                    stroke-dasharray="9 8"
+                    stroke-linecap="round"
+                  />
+                </svg>
+              </div>
+              <div class="report-legend">
+                <span>深绿：净资产</span>
+                <span>金色：月结余</span>
+              </div>
+            </article>
+
+            <article class="report-card">
+              <div class="report-topline">
+                <span class="report-label">分类维度</span>
+                <span class="muted">支出结构</span>
+              </div>
+              <strong>固定支出与消费支出拆解</strong>
+              <div class="report-viz mix"></div>
+              <div class="report-legend">
+                <span>房租与代扣占大头</span>
+                <span>消费波动趋缓</span>
+              </div>
+            </article>
+
+            <article class="report-card">
+              <div class="report-topline">
+                <span class="report-label">收款人维度</span>
+                <span class="muted">交易对象</span>
+              </div>
+              <strong>支出对象分布与趋势</strong>
+              <div class="report-viz bars"></div>
+              <div class="report-legend">
+                <span>房东 / 物业</span>
+                <span>信用卡 / 平台消费</span>
+                <span>出行与餐饮</span>
+              </div>
+            </article>
+
+            <article class="report-card">
+              <div class="report-topline">
+                <span class="report-label">投资维度</span>
+                <span class="muted">收益拆解</span>
+              </div>
+              <strong>不同资产类型收益贡献</strong>
+              <div class="report-viz">
+                <svg viewBox="0 0 1000 220" preserveAspectRatio="none" aria-hidden="true">
+                  <path
+                    d="M0,150 C80,142 130,116 202,120 C282,124 340,92 408,98 C482,104 536,94 600,104 C676,116 734,72 810,78 C884,84 930,56 1000,48"
+                    fill="none"
+                    stroke="#22473f"
+                    stroke-width="4"
+                    stroke-linecap="round"
+                  />
+                  <path
+                    d="M0,188 C78,186 132,182 210,176 C288,170 346,160 420,150 C496,140 546,136 618,142 C694,148 744,132 820,126 C890,120 936,98 1000,88"
+                    fill="none"
+                    stroke="#bf8f52"
+                    stroke-width="3"
+                    stroke-linecap="round"
+                  />
+                </svg>
+              </div>
+              <div class="report-legend">
+                <span>深绿：权益资产</span>
+                <span>金色：固收与理财</span>
+              </div>
+            </article>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script>
+      const navButtons = document.querySelectorAll(".rail-button");
+      const pages = document.querySelectorAll(".page");
+      const contexts = document.querySelectorAll(".context-panel");
+
+      navButtons.forEach((button) => {
+        button.addEventListener("click", () => {
+          const target = button.dataset.pageTarget;
+
+          navButtons.forEach((item) => item.classList.toggle("active", item === button));
+          pages.forEach((page) => page.classList.toggle("active", page.dataset.page === target));
+          contexts.forEach((panel) => panel.classList.toggle("active", panel.dataset.context === target));
+        });
+      });
+
+      document.querySelectorAll("[data-chip-group]").forEach((group) => {
+        group.querySelectorAll(".chip").forEach((chip) => {
+          chip.addEventListener("click", () => {
+            group.querySelectorAll(".chip").forEach((item) => item.classList.remove("active"));
+            chip.classList.add("active");
+          });
+        });
+      });
+    </script>
+  </body>
+</html>
